@@ -1,0 +1,1933 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F5F2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="referrer" content="no-referrer">
+  <title>Мой Склад</title>
+  <link rel="manifest" href="./manifest.json" crossorigin="use-credentials">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F5F2;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE6;
+      --line: #E6E2DA;
+      --line-strong: #D1CCC2;
+
+      --ink: #181816;
+      --ink-secondary: #5E5B54;
+      --ink-muted: #8E8A82;
+
+      --olx-bg: #002F34;
+      --shafa-bg: #7A1F4B;
+
+      --ok-dot: #2B7A50; --ok-bg: #EDF5F0; --ok-ink: #1F5B3B;
+      --warn-dot: #C48A1D; --warn-bg: #FAF2E1; --warn-ink: #7D560A;
+      --info-dot: #2B629B; --info-bg: #EDF3F9; --info-ink: #1D456E;
+      --bad-ink: #A33333; --bad-bg: #FBECEC; --bad-line: #E6BDBD;
+      --neutral-dot: #918D84; --neutral-bg: #EFEDE8; --neutral-ink: #57544D;
+      --gift-dot: #735494; --gift-bg: #F3EFF7; --gift-ink: #533A6E;
+
+      --radius: 14px;
+      --max-w: 760px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    svg.ico { width: 18px; height: 18px; flex-shrink: 0; display: block; }
+    .hidden { display: none !important; }
+
+    /* ===== Экран привязки устройства ===== */
+    .auth-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 8px 30px rgba(24, 24, 22, 0.06);
+    }
+    .auth-mark {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--ink); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .auth-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .auth-sub { margin: 6px 0 18px; font-size: 14px; color: var(--ink-secondary); }
+    .auth-err {
+      display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px;
+      background: var(--bad-bg); color: var(--bad-ink); border: 1px solid var(--bad-line);
+      font-size: 13.5px; font-weight: 500;
+    }
+    .auth-err.visible { display: block; }
+    .auth-code-input {
+      text-align: center; letter-spacing: 0.34em; font-size: 24px !important;
+      font-weight: 700; padding-left: 0.34em !important; height: 52px;
+    }
+    details.server-cfg { margin-bottom: 12px; }
+    details.server-cfg summary {
+      font-size: 13px; font-weight: 600; color: var(--ink-secondary);
+      cursor: pointer; list-style: none; padding: 4px 0;
+    }
+    details.server-cfg summary::-webkit-details-marker { display: none; }
+    .server-hint { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+
+    /* ===== Оболочка приложения ===== */
+    #appShell { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(246, 245, 242, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner { max-width: var(--max-w); margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .title-wrap { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+    .app-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+    .app-count { font-size: 13px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink-secondary);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .icon-btn:active { background: var(--surface-muted); }
+
+    .btn-add {
+      height: 38px; padding: 0 12px; border-radius: 10px; border: none;
+      background: var(--ink); color: #FFFFFF; font-family: inherit;
+      font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .btn-add:active { opacity: 0.88; }
+
+    .search-wrap { position: relative; margin-top: 10px; }
+    .search-wrap .search-ico {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--ink-muted); pointer-events: none; width: 17px; height: 17px;
+    }
+    .search-input {
+      width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--surface); padding: 0 36px 0 38px; font-family: inherit;
+      font-size: 16px; color: var(--ink); outline: none;
+    }
+    .search-input::placeholder { color: var(--ink-muted); font-size: 14.5px; }
+    .search-input:focus { border-color: var(--ink); }
+    .search-clear {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 28px; border-radius: 7px; border: none;
+      background: transparent; color: var(--ink-muted); display: none;
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .search-clear.visible { display: inline-flex; }
+
+    .shell { max-width: var(--max-w); margin: 0 auto; }
+
+    .summary-strip {
+      display: none; margin: 10px 14px 2px; padding: 10px 12px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .summary-strip.visible { display: grid; }
+    .summary-strip.olx { border-left: 3px solid var(--olx-bg); }
+    .summary-strip.shafa { border-left: 3px solid var(--shafa-bg); }
+    .sum-cell { min-width: 0; }
+    .sum-label { font-size: 11px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sum-val { margin-top: 2px; font-size: 14.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+    /* Строка фильтров + переключатель вида */
+    .controls-row {
+      display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px;
+    }
+    .filters {
+      flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; height: 33px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink-secondary);
+      font-family: inherit; font-size: 13px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .chip-num { font-size: 12px; color: var(--ink-muted); }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .chip.active .chip-num { color: rgba(255, 255, 255, 0.72); }
+
+    .view-toggle {
+      flex: 0 0 auto;
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-btn {
+      width: 31px; height: 27px; border: none; border-radius: 7px;
+      background: transparent; color: var(--ink-muted);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .view-btn.active { background: var(--ink); color: #FFFFFF; }
+    .view-btn svg { width: 16px; height: 16px; }
+
+    /* ===== Карточки: СПИСОК И ПЛИТКА ===== */
+    .items-wrap { padding: 2px 14px 16px; }
+    .items-wrap.mode-list { display: flex; flex-direction: column; gap: 10px; }
+    .items-wrap.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      cursor: pointer; overflow: hidden;
+    }
+    .card:active { background: #FAF9F6; border-color: var(--line-strong); }
+
+    /* Список */
+    .mode-list .card { padding: 10px; display: flex; gap: 12px; }
+    .mode-list .card-thumb {
+      position: relative; width: 106px; min-width: 106px; height: 134px; border-radius: 10px;
+      overflow: hidden; background: var(--surface-muted);
+      display: flex; align-items: center; justify-content: center; color: #B4B0A7; flex-shrink: 0;
+    }
+    .mode-list .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 1px 0; }
+    .mode-list .card-title { margin: 3px 0 0; font-size: 15.5px; font-weight: 600; line-height: 1.28; }
+
+    /* Плитка (2 в ряд) */
+    .mode-grid .card { display: flex; flex-direction: column; padding: 8px; gap: 8px; }
+    .mode-grid .card-thumb {
+      position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 9px;
+      overflow: hidden; background: var(--surface-muted);
+      display: flex; align-items: center; justify-content: center; color: #B4B0A7;
+    }
+    .mode-grid .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .mode-grid .card-title { margin: 3px 0 0; font-size: 13.8px; font-weight: 600; line-height: 1.25; }
+    .mode-grid .card-meta { font-size: 12px; }
+    .mode-grid .card-loc { font-size: 11.8px; }
+    .mode-grid .card-loc span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mode-grid .price-pill { font-size: 11.5px; padding: 2px 6px; }
+    .mode-grid .price-main { font-size: 14.5px; }
+    .mode-grid .art-code { font-size: 11px; }
+    .mode-grid .status-pill { font-size: 10.5px; padding: 2px 6px; }
+
+    .card-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-placeholder svg { width: 28px; height: 28px; }
+
+    .plat-corner {
+      position: absolute; top: 6px; left: 6px; z-index: 2;
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: calc(100% - 12px);
+    }
+    .p-badge {
+      height: 19px; padding: 0 5px; border-radius: 5px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.72); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+    }
+    .p-badge-olx { background: var(--olx-bg); color: #FFFFFF; }
+    .p-badge-olx svg { width: 22px; height: 11px; display: block; }
+    .p-badge-shafa { background: var(--shafa-bg); color: #FFFFFF; }
+
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .art-code { font-size: 12px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.02em; white-space: nowrap; }
+    .card-title {
+      color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-meta { margin-top: 2px; font-size: 13px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-loc { display: flex; align-items: flex-start; gap: 4px; font-size: 12.5px; color: var(--ink-secondary); line-height: 1.3; }
+    .card-loc svg { width: 13px; height: 13px; margin-top: 1px; color: var(--ink-muted); flex-shrink: 0; }
+    .card-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding-top: 2px; }
+
+    .price-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 600; background: var(--surface-muted); color: var(--ink);
+    }
+    .price-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .dot-olx { background: var(--olx-bg); }
+    .dot-shafa { background: var(--shafa-bg); }
+    .price-main { font-size: 16px; font-weight: 700; color: var(--ink); }
+    .margin-tag { font-size: 11.5px; font-weight: 600; padding: 2px 6px; border-radius: 5px; }
+    .margin-pos { background: var(--ok-bg); color: var(--ok-ink); }
+    .margin-neg { background: var(--bad-bg); color: var(--bad-ink); }
+    .muted-note { font-size: 12.5px; color: var(--ink-muted); }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+    }
+    .st-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .st-avail { background: var(--ok-bg); color: var(--ok-ink); }
+    .st-avail .st-dot { background: var(--ok-dot); }
+    .st-hold { background: var(--warn-bg); color: var(--warn-ink); }
+    .st-hold .st-dot { background: var(--warn-dot); }
+    .st-sent { background: var(--info-bg); color: var(--info-ink); }
+    .st-sent .st-dot { background: var(--info-dot); }
+    .st-sold { background: var(--neutral-bg); color: var(--neutral-ink); }
+    .st-sold .st-dot { background: var(--neutral-dot); }
+    .st-gift { background: var(--gift-bg); color: var(--gift-ink); }
+    .st-gift .st-dot { background: var(--gift-dot); }
+
+    .state-box { grid-column: 1 / -1; text-align: center; padding: 56px 20px; color: var(--ink-secondary); font-size: 14.5px; }
+    .state-box .state-title { font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+    .spinner {
+      width: 28px; height: 28px; border: 2.5px solid var(--line-strong); border-top-color: var(--ink);
+      border-radius: 50%; margin: 0 auto 12px; animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Нижняя навигация ===== */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bottom-nav-inner { max-width: var(--max-w); margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); height: 62px; }
+    .nav-btn {
+      position: relative; border: none; background: transparent; color: var(--ink-muted);
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 4px 0;
+    }
+    .nav-btn::before {
+      content: ""; position: absolute; top: 0; left: 26%; right: 26%; height: 2.5px;
+      border-radius: 0 0 3px 3px; background: transparent;
+    }
+    .nav-btn.active { color: var(--ink); }
+    .nav-btn.active::before { background: var(--ink); }
+    .nav-btn[data-tab="olx"].active { color: var(--olx-bg); }
+    .nav-btn[data-tab="olx"].active::before { background: var(--olx-bg); }
+    .nav-btn[data-tab="shafa"].active { color: var(--shafa-bg); }
+    .nav-btn[data-tab="shafa"].active::before { background: var(--shafa-bg); }
+    .nav-icon-wrap { display: inline-flex; align-items: center; justify-content: center; height: 22px; }
+    .nav-label-row { display: inline-flex; align-items: center; gap: 4px; }
+    .nav-count { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); }
+    .nav-btn.active .nav-count { color: currentColor; opacity: 0.72; }
+
+    /* ===== Модальные окна ===== */
+    .overlay {
+      position: fixed; inset: 0; z-index: 60; background: rgba(24, 24, 22, 0.45);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .overlay.center { align-items: center; padding: 16px; }
+
+    .sheet {
+      background: var(--surface); width: 100%; max-width: var(--max-w); max-height: 92dvh;
+      border-radius: 18px 18px 0 0; overflow-y: auto; padding: 0 16px;
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.16);
+    }
+    .dialog {
+      background: var(--surface); width: 100%; max-width: 400px;
+      border-radius: 18px; padding: 20px 18px 18px;
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.22);
+    }
+    .sheet-body-pad { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--line-strong); margin: 10px auto 6px; }
+    .sheet-head {
+      position: sticky; top: 0; z-index: 10; background: var(--surface);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding: 8px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+    }
+    .sheet-kicker { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 2px; }
+    .sheet-title { font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+    .btn-close {
+      width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--ink-secondary);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .sheet-sticky-foot {
+      position: sticky; bottom: 0; z-index: 10;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      margin: 12px -16px 0;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+      display: flex; gap: 8px;
+    }
+    .sheet-sticky-foot .btn-block { margin-top: 0; }
+
+    .hero-photo {
+      position: relative; width: 100%; height: 290px; border-radius: 12px;
+      overflow: hidden; background: var(--surface-muted);
+      display: flex; align-items: center; justify-content: center; color: var(--ink-muted); margin-bottom: 12px;
+    }
+    .hero-photo img { width: 100%; height: 100%; object-fit: contain; background: #1B1B19; }
+    .hero-photo-btn {
+      position: absolute; right: 10px; bottom: 10px; z-index: 3; height: 36px; padding: 0 12px;
+      border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(24, 24, 22, 0.8); color: #FFFFFF; backdrop-filter: blur(6px);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+
+    .edit-bar { margin-bottom: 12px; }
+    .edit-bar .btn-block { margin-top: 0; }
+
+    .panel {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .panel-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .panel-title { font-size: 12px; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .panel-action-link {
+      border: none; background: transparent; padding: 0; font-family: inherit;
+      font-size: 12.5px; font-weight: 600; color: var(--ink);
+      text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+    }
+    .loc-read { font-size: 14.5px; font-weight: 600; color: var(--ink); display: flex; align-items: flex-start; gap: 7px; }
+    .loc-read svg { width: 16px; height: 16px; margin-top: 2px; color: var(--ink-secondary); flex-shrink: 0; }
+
+    .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .status-grid .st-opt:last-child:nth-child(odd) { grid-column: span 2; }
+    .st-opt {
+      height: 40px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13.5px;
+      font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+    }
+    .st-opt.current { background: var(--ink); border-color: var(--ink); color: #FFFFFF; font-weight: 600; }
+
+    .plat-detail { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+    .plat-detail:last-child { margin-bottom: 0; }
+    .plat-detail.olx { border-left: 3.5px solid var(--olx-bg); }
+    .plat-detail.shafa { border-left: 3.5px solid var(--shafa-bg); }
+    .plat-detail-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .plat-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; font-size: 13.5px; }
+    .metric-row { display: flex; justify-content: space-between; gap: 6px; }
+    .metric-k { color: var(--ink-muted); }
+    .metric-v { font-weight: 600; color: var(--ink); }
+    .plat-link {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
+      font-size: 13.5px; font-weight: 600; color: var(--ink); text-decoration: none;
+      border-bottom: 1px solid var(--line-strong); padding-bottom: 1px;
+    }
+
+    .kv-list { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .kv-row { display: flex; flex-direction: column; gap: 2px; }
+    .kv-k { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+    .kv-v { color: var(--ink); }
+    .ad-box {
+      margin-top: 4px; padding: 10px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 9px; white-space: pre-wrap; font-size: 14px; line-height: 1.45;
+    }
+
+    /* Опасная зона и удаление */
+    .danger-panel {
+      background: var(--bad-bg); border: 1px solid var(--bad-line); border-radius: 12px;
+      padding: 13px; margin-top: 10px; margin-bottom: 4px;
+    }
+    .danger-note { font-size: 12.5px; color: var(--bad-ink); margin: 4px 0 10px; }
+    .confirm-check {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px;
+      border-radius: 10px; background: var(--bg); border: 1px solid var(--line);
+      font-size: 13.5px; color: var(--ink); margin: 14px 0; cursor: pointer;
+    }
+    .confirm-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--bad-ink); flex-shrink: 0; }
+
+    /* Кнопки */
+    .btn-block {
+      width: 100%; height: 44px; border-radius: 10px; border: none;
+      font-family: inherit; font-size: 14.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; margin-top: 10px;
+    }
+    .btn-dark { background: var(--ink); color: #FFFFFF; }
+    .btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn-danger-outline { background: var(--surface); color: var(--bad-ink); border: 1px solid var(--bad-line); margin-top: 0; }
+    .btn-danger { background: var(--bad-ink); color: #FFFFFF; }
+    .btn-block:disabled { opacity: 0.45; cursor: default; }
+
+    /* Формы */
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 42px; border: 1px solid var(--line-strong); border-radius: 9px;
+      background: var(--surface); color: var(--ink); padding: 8px 11px;
+      font-family: inherit; font-size: 16px; outline: none;
+    }
+    .field textarea { resize: vertical; line-height: 1.4; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); }
+    .field-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .plat-edit-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .plat-edit-card.olx { border-left: 3.5px solid var(--olx-bg); }
+    .plat-edit-card.shafa { border-left: 3.5px solid var(--shafa-bg); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+    .toggle-label { font-size: 14.5px; font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+    .switch { position: relative; width: 44px; height: 26px; flex-shrink: 0; }
+    .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .switch-track { position: absolute; inset: 0; border-radius: 999px; background: var(--line-strong); transition: background 0.16s ease; }
+    .switch-track::after {
+      content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px;
+      border-radius: 50%; background: #FFFFFF; transition: transform 0.16s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .switch input:checked + .switch-track { background: var(--ink); }
+    .switch input:checked + .switch-track::after { transform: translateX(18px); }
+    .plat-fields { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .plat-off-note { margin-top: 8px; font-size: 12.5px; color: var(--ink-muted); }
+
+    .photo-drop {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; min-height: 112px; border: 1.5px dashed var(--line-strong); border-radius: 12px;
+      background: var(--bg); color: var(--ink-secondary); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; overflow: hidden; text-align: center; padding: 14px;
+    }
+    .photo-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .photo-preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; display: none; margin-top: 8px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); z-index: 95; display: none; align-items: center; gap: 8px;
+      max-width: calc(100% - 28px); padding: 10px 15px; border-radius: 999px;
+      background: var(--ink); color: #FFFFFF; font-size: 13.5px; font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { display: inline-flex; }
+    .toast.err { background: #8F2424; }
+  </style>
+</head>
+<body>
+
+<!-- ===== ЭКРАН ПОДКЛЮЧЕНИЯ УСТРОЙСТВА ===== -->
+<section id="authScreen" class="auth-screen hidden">
+  <form class="auth-card" onsubmit="handlePairSubmit(event)">
+    <div class="auth-mark" aria-hidden="true">
+      <svg class="ico" style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+    </div>
+    <h1 class="auth-title">Мой Склад</h1>
+    <p class="auth-sub">Введите одноразовый 6-значный код из меню Google Таблицы, чтобы привязать это устройство.</p>
+
+    <div id="authErr" class="auth-err" role="alert"></div>
+
+    <div class="field">
+      <label for="pairCode">Одноразовый код</label>
+      <input id="pairCode" class="auth-code-input tabular" type="text" inputmode="numeric"
+        maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+    </div>
+
+    <div class="field">
+      <label for="pairDeviceName">Название устройства</label>
+      <input id="pairDeviceName" type="text" maxlength="40" placeholder="Например: Телефон мамы" required>
+    </div>
+
+    <details id="serverDetails" class="server-cfg">
+      <summary>Адрес сервера подключения</summary>
+      <div class="field" style="margin-top:8px;">
+        <input id="pairApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" required>
+        <div class="server-hint">Заполняется один раз или автоматически через ссылку привязки.</div>
+      </div>
+    </details>
+
+    <button id="pairBtn" type="submit" class="btn-block btn-dark">Подключить устройство</button>
+  </form>
+</section>
+
+<!-- ===== ОСНОВНОЕ ПРИЛОЖЕНИЕ ===== -->
+<div id="appShell" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="title-wrap">
+          <h1 class="app-title" id="headerTitle">Склад</h1>
+          <span class="app-count tabular" id="headerCount"></span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" onclick="openDeviceModal()" title="Устройство и выход" aria-label="Устройство и выход">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 4 6v6c0 4.8 3.4 8.7 8 10 4.6-1.3 8-5.2 8-10V6l-8-3Z"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" onclick="loadData()" title="Обновить данные" aria-label="Обновить данные">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-add" onclick="openAddModal()">
+            <svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Добавить
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input id="searchInput" class="search-input" type="search"
+          placeholder="Название, номер, коробка или размер" oninput="onSearchInput()">
+        <button type="button" id="searchClear" class="search-clear" onclick="clearSearch()" aria-label="Очистить поиск">
+          <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <section id="summaryStrip" class="summary-strip" aria-live="polite"></section>
+
+    <div class="controls-row">
+      <nav id="filtersBar" class="filters" aria-label="Фильтр статусов"></nav>
+      <div class="view-toggle" role="group" aria-label="Вид списка">
+        <button type="button" class="view-btn" data-view="list" title="Список" aria-label="Список">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+        <button type="button" class="view-btn" data-view="grid" title="Плитка" aria-label="Плитка">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/>
+            <rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <main id="cardsList" class="items-wrap mode-list">
+      <div class="state-box"><div class="spinner"></div>Загрузка данных...</div>
+    </main>
+  </div>
+
+  <!-- Нижняя панель навигации -->
+  <nav id="bottomNav" class="bottom-nav" aria-label="Разделы">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="all">
+        <span class="nav-icon-wrap">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </span>
+        <span class="nav-label-row">Все <span class="nav-count tabular" id="navCountAll"></span></span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="olx">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 38 18" style="width:34px;height:16px;display:block" fill="none" aria-hidden="true">
+            <circle cx="8" cy="9" r="5" stroke="currentColor" stroke-width="2.7"/>
+            <line x1="18" y1="3" x2="18" y2="15" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M24 5.5 32 12.5M32 5.5 24 12.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="nav-label-row">OLX <span class="nav-count tabular" id="navCountOlx"></span></span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="shafa">
+        <span class="nav-icon-wrap">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 7a2 2 0 1 0-1.6-3.2"/><path d="M12 7v2"/>
+            <path d="M12 9 3.5 15.2A1.5 1.5 0 0 0 4.4 18h15.2a1.5 1.5 0 0 0 .9-2.8L12 9Z"/>
+          </svg>
+        </span>
+        <span class="nav-label-row">Shafa <span class="nav-count tabular" id="navCountShafa"></span></span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- Карточка подробностей -->
+<div id="detailOverlay" class="overlay" data-close="detailOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-kicker tabular" id="dArt"></div>
+        <div class="sheet-title" id="dTitle">Карточка вещи</div>
+      </div>
+      <button type="button" class="btn-close" data-close="detailOverlay" aria-label="Закрыть">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div id="detailBody" class="sheet-body-pad"></div>
+  </div>
+</div>
+
+<!-- Форма редактирования -->
+<div id="editOverlay" class="overlay" data-close="editOverlay">
+  <div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-label="Редактирование объявления">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-kicker tabular" id="eArtLabel">Редактирование</div>
+        <div class="sheet-title">Изменить объявление</div>
+      </div>
+      <button type="button" class="btn-close" data-close="editOverlay" aria-label="Закрыть">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="editForm" onsubmit="submitEditItem(event)">
+      <section class="panel">
+        <div class="panel-title" style="margin-bottom:10px;">Основное</div>
+        <div class="field"><label for="eName">Название и признак</label><input id="eName" required></div>
+        <div class="field-row">
+          <div class="field"><label for="eCat">Категория</label><select id="eCat"></select></div>
+          <div class="field"><label for="eSize">Размер</label><select id="eSize"></select></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="eBuy">Цена закупки, ₴</label><input id="eBuy" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+          <div class="field"><label for="eStatus">Статус на складе</label><select id="eStatus"></select></div>
+        </div>
+      </section>
+
+      <section class="panel" id="editLocSection">
+        <div class="panel-title" style="margin-bottom:10px;">Место хранения</div>
+        <div class="field-row">
+          <div class="field"><label for="eRoom">Комната / зона</label><select id="eRoom"></select></div>
+          <div class="field"><label for="ePlace">Место</label><select id="ePlace"></select></div>
+        </div>
+        <div class="field"><label for="eSpot">Точка хранения</label><input id="eSpot" placeholder="Полка, коробка, пакет"></div>
+      </section>
+
+      <section class="plat-edit-card olx">
+        <label class="toggle-row" for="eOlxOn">
+          <span class="toggle-label"><span class="price-dot dot-olx" style="width:8px;height:8px"></span>Размещено на OLX</span>
+          <span class="switch"><input type="checkbox" id="eOlxOn" onchange="syncToggleUI('eOlxOn','eOlxFields','eOlxOffNote')"><span class="switch-track"></span></span>
+        </label>
+        <div id="eOlxOffNote" class="plat-off-note" style="display:none;">Активное объявление перейдет в статус «Снято». История продаж сохранится.</div>
+        <div id="eOlxFields" class="plat-fields">
+          <div class="field-row">
+            <div class="field"><label for="eOlxPrice">Цена продажи, ₴</label><input id="eOlxPrice" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label for="eOlxExp">Расходы / реклама, ₴</label><input id="eOlxExp" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="field"><label for="eOlxStatus">Статус на OLX</label><select id="eOlxStatus"></select></div>
+          <div class="field"><label for="eOlxLink">Ссылка на объявление</label><input id="eOlxLink" type="url" placeholder="https://www.olx.ua/..."></div>
+        </div>
+      </section>
+
+      <section class="plat-edit-card shafa">
+        <label class="toggle-row" for="eShafaOn">
+          <span class="toggle-label"><span class="price-dot dot-shafa" style="width:8px;height:8px"></span>Размещено на Shafa</span>
+          <span class="switch"><input type="checkbox" id="eShafaOn" onchange="syncToggleUI('eShafaOn','eShafaFields','eShafaOffNote')"><span class="switch-track"></span></span>
+        </label>
+        <div id="eShafaOffNote" class="plat-off-note" style="display:none;">Активное объявление перейдет в статус «Снято». История продаж сохранится.</div>
+        <div id="eShafaFields" class="plat-fields">
+          <div class="field-row">
+            <div class="field"><label for="eShafaPrice">Цена продажи, ₴</label><input id="eShafaPrice" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label for="eShafaExp">Расходы / реклама, ₴</label><input id="eShafaExp" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="field"><label for="eShafaStatus">Статус на Shafa</label><select id="eShafaStatus"></select></div>
+          <div class="field"><label for="eShafaLink">Ссылка на объявление</label><input id="eShafaLink" type="url" placeholder="https://shafa.ua/..."></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title" style="margin-bottom:10px;">Описание и замеры</div>
+        <div class="field"><label for="eMeas">Замеры (ПОГ, ПОТ, длина)</label><input id="eMeas" placeholder="ПОТ 38, ПОБ 49, длина 102 см"></div>
+        <div class="field"><label for="eMat">Состав / материал</label><input id="eMat" placeholder="100% хлопок, плотный деним"></div>
+        <div class="field"><label for="eCond">Состояние и нюансы</label><input id="eCond" placeholder="Идеальное состояние, без дефектов"></div>
+        <div class="field"><label for="eAd">Текст объявления</label><textarea id="eAd" rows="4" placeholder="Готовый текст для OLX и Shafa"></textarea></div>
+      </section>
+
+      <section class="danger-panel">
+        <div class="panel-title" style="color:var(--bad-ink);">Удаление</div>
+        <div class="danger-note">Убирает вещь со Склада, OLX, Shafa, из Описаний и переносит фото в корзину Google Диска.</div>
+        <button type="button" class="btn-block btn-danger-outline" onclick="openDeleteConfirm()">Удалить объявление полностью</button>
+      </section>
+
+      <div class="sheet-sticky-foot">
+        <button type="button" class="btn-block btn-outline" style="flex:0 0 112px" data-close="editOverlay">Отмена</button>
+        <button id="saveEditBtn" type="submit" class="btn-block btn-dark" style="flex:1">Сохранить изменения</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Подтверждение удаления -->
+<div id="deleteOverlay" class="overlay center" data-close="deleteOverlay">
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="sheet-kicker" style="color:var(--bad-ink);">Необратимое действие</div>
+    <h2 id="delTitle" class="sheet-title" style="margin:2px 0 8px;">Удалить вещь?</h2>
+    <div id="delItemDesc" style="font-size:14px;color:var(--ink-secondary);"></div>
+
+    <label class="confirm-check" for="delConfirmChk">
+      <input type="checkbox" id="delConfirmChk" onchange="document.getElementById('confirmDeleteBtn').disabled = !this.checked">
+      <span>Подтверждаю: удалить строку со всех листов таблицы и перенести фото в корзину Диска.</span>
+    </label>
+
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn-block btn-outline" style="margin-top:0;flex:0 0 110px" data-close="deleteOverlay">Отмена</button>
+      <button id="confirmDeleteBtn" type="button" class="btn-block btn-danger" style="margin-top:0;flex:1" disabled onclick="confirmDeleteItem()">Удалить навсегда</button>
+    </div>
+  </div>
+</div>
+
+<!-- Форма добавления -->
+<div id="addOverlay" class="overlay" data-close="addOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Новая вещь">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-kicker">Добавление на склад</div>
+        <div class="sheet-title">Новая вещь</div>
+      </div>
+      <button type="button" class="btn-close" data-close="addOverlay" aria-label="Закрыть">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="addForm" onsubmit="submitNewItem(event)">
+      <div class="field">
+        <label>Фотография</label>
+        <div class="photo-drop">
+          <input type="file" id="addPhotoInput" accept="image/*" onchange="handleAddPhoto(this)">
+          <svg class="ico" style="width:24px;height:24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.5"/>
+          </svg>
+          <span>Сделать снимок или выбрать из галереи</span>
+        </div>
+        <img id="addPhotoPreview" class="photo-preview" alt="Предпросмотр фото">
+      </div>
+
+      <div class="field-row" style="grid-template-columns: 96px 1fr;">
+        <div class="field"><label for="fArt">Артикул</label><input id="fArt" class="tabular" required></div>
+        <div class="field"><label for="fName">Название и признак</label><input id="fName" placeholder="Джинсы синие Zara" required></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="fCat">Категория</label><select id="fCat"></select></div>
+        <div class="field"><label for="fSize">Размер</label><select id="fSize"></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="fRoom">Комната / зона</label><select id="fRoom"></select></div>
+        <div class="field"><label for="fPlace">Место</label><select id="fPlace"></select></div>
+      </div>
+      <div class="field-row" style="grid-template-columns: 1fr 120px;">
+        <div class="field"><label for="fSpot">Точка хранения</label><input id="fSpot" placeholder="Синий пакет №3"></div>
+        <div class="field"><label for="fBuy">Закупка, ₴</label><input id="fBuy" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+      </div>
+
+      <section class="plat-edit-card olx">
+        <label class="toggle-row" for="fOlxOn">
+          <span class="toggle-label"><span class="price-dot dot-olx" style="width:8px;height:8px"></span>Выставить на OLX</span>
+          <span class="switch"><input type="checkbox" id="fOlxOn" onchange="syncToggleUI('fOlxOn','fOlxFields')"><span class="switch-track"></span></span>
+        </label>
+        <div id="fOlxFields" class="plat-fields" style="display:none;">
+          <div class="field-row">
+            <div class="field"><label for="fOlxPrice">Цена, ₴</label><input id="fOlxPrice" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label for="fOlxExp">Расходы, ₴</label><input id="fOlxExp" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="field"><label for="fOlxLink">Ссылка</label><input id="fOlxLink" type="url" placeholder="https://www.olx.ua/..."></div>
+        </div>
+      </section>
+
+      <section class="plat-edit-card shafa">
+        <label class="toggle-row" for="fShafaOn">
+          <span class="toggle-label"><span class="price-dot dot-shafa" style="width:8px;height:8px"></span>Выставить на Shafa</span>
+          <span class="switch"><input type="checkbox" id="fShafaOn" onchange="syncToggleUI('fShafaOn','fShafaFields')"><span class="switch-track"></span></span>
+        </label>
+        <div id="fShafaFields" class="plat-fields" style="display:none;">
+          <div class="field-row">
+            <div class="field"><label for="fShafaPrice">Цена, ₴</label><input id="fShafaPrice" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label for="fShafaExp">Расходы, ₴</label><input id="fShafaExp" class="tabular" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="field"><label for="fShafaLink">Ссылка</label><input id="fShafaLink" type="url" placeholder="https://shafa.ua/..."></div>
+        </div>
+      </section>
+
+      <div class="field"><label for="fMeas">Замеры (ПОГ, ПОТ, длина)</label><input id="fMeas" placeholder="ПОТ 38, ПОБ 49, длина 102 см"></div>
+      <div class="field"><label for="fMat">Состав / материал</label><input id="fMat" placeholder="100% хлопок, плотный деним"></div>
+      <div class="field"><label for="fCond">Состояние и нюансы</label><input id="fCond" placeholder="Идеальное состояние, без дефектов"></div>
+      <div class="field"><label for="fAd">Текст объявления</label><textarea id="fAd" rows="3" placeholder="Готовый текст для копирования на OLX и Shafa"></textarea></div>
+
+      <div class="sheet-sticky-foot">
+        <button id="saveNewBtn" type="submit" class="btn-block btn-dark">Сохранить в таблицу</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Информация об устройстве и выход -->
+<div id="deviceOverlay" class="overlay center" data-close="deviceOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label="Устройство">
+    <div class="sheet-head" style="position:static;margin-bottom:12px;">
+      <div>
+        <div class="sheet-kicker">Подключенное устройство</div>
+        <div class="sheet-title" id="devNameLabel">—</div>
+      </div>
+      <button type="button" class="btn-close" data-close="deviceOverlay" aria-label="Закрыть">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="panel" style="margin-bottom:12px;">
+      <div class="kv-list">
+        <div class="kv-row"><span class="kv-k">ID устройства</span><span class="kv-v tabular" id="devIdLabel">—</span></div>
+        <div class="kv-row"><span class="kv-k">Фото в памяти телефона</span><span class="kv-v tabular" id="devCacheLabel">0</span></div>
+      </div>
+    </div>
+    <button type="button" class="btn-block btn-outline" style="margin-top:0;" onclick="clearPhotoCacheManual()">Очистить кэш фото</button>
+    <button type="button" class="btn-block btn-danger-outline" style="margin-top:8px;" onclick="logoutDevice()">Отключить это устройство</button>
+  </div>
+</div>
+
+<input type="file" id="changePhotoInput" accept="image/*" style="display:none" onchange="handleChangePhoto(this)">
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+  const STORAGE_KEYS = {
+    AUTH: 'sklad_auth_v1',
+    VIEW: 'sklad_view_mode'
+  };
+
+  const STOCK_STATUSES = ['В наличии', 'Бронь', 'Отправлено', 'Продано', 'Себе/Подарок'];
+  const PLATFORM_STATUSES = ['Активно', 'На модерации', 'Продано', 'Снято'];
+
+  const ICONS = {
+    hanger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 0-1.6-3.2"/><path d="M12 7v2"/><path d="M12 9 3.5 15.2A1.5 1.5 0 0 0 4.4 18h15.2a1.5 1.5 0 0 0 .9-2.8L12 9Z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>',
+    camera: '<svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+    edit: '<svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    copy: '<svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+    check: '<svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    ext: '<svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+    olxLogoMini: '<svg viewBox="0 0 38 18" fill="none" aria-label="OLX"><circle cx="8" cy="9" r="5" stroke="#23E5DB" stroke-width="3"/><line x1="18" y1="2.5" x2="18" y2="15.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><path d="M24 5.2 32.2 12.8M32.2 5.2 24 12.8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/></svg>'
+  };
+
+  let AUTH = null;
+  let STATE = { items: [], lists: { categories: [], sizes: [], rooms: [], places: [] }, nextArtikul: '001' };
+  let viewMode = localStorage.getItem(STORAGE_KEYS.VIEW) === 'grid' ? 'grid' : 'list';
+  let activeTab = 'all';
+  let activeFilter = 'Активные';
+  let currentArtikul = null;
+  let newPhotoBase64 = '';
+  let returnToDetailAfterEdit = false;
+
+  /* ===== Локальный кэш приватных фото (IndexedDB) ===== */
+  const PhotoCache = {
+    dbPromise: null,
+    mem: new Map(),
+    inflight: new Map(),
+    queue: [],
+    activeWorkers: 0,
+
+    open() {
+      if (!this.dbPromise) {
+        this.dbPromise = new Promise((resolve) => {
+          if (!window.indexedDB) { resolve(null); return; }
+          const req = indexedDB.open('sklad_photos_v1', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+      }
+      return this.dbPromise;
+    },
+
+    async get(id) {
+      if (this.mem.has(id)) return this.mem.get(id);
+      const db = await this.open();
+      if (!db) return '';
+      return new Promise(resolve => {
+        const tx = db.transaction('photos', 'readonly');
+        const r = tx.objectStore('photos').get(id);
+        r.onsuccess = () => {
+          const val = r.result && safeDataUrl(r.result.dataUrl);
+          if (val) this.mem.set(id, val);
+          resolve(val || '');
+        };
+        r.onerror = () => resolve('');
+      });
+    },
+
+    async set(id, dataUrl) {
+      const safe = safeDataUrl(dataUrl);
+      if (!id || !safe) return;
+      this.mem.set(id, safe);
+      const db = await this.open();
+      if (!db) return;
+      try {
+        const tx = db.transaction('photos', 'readwrite');
+        tx.objectStore('photos').put({ id: id, dataUrl: safe, savedAt: Date.now() });
+      } catch (e) {}
+    },
+
+    async remove(id) {
+      if (!id) return;
+      this.mem.delete(id);
+      const db = await this.open();
+      if (!db) return;
+      try {
+        const tx = db.transaction('photos', 'readwrite');
+        tx.objectStore('photos').delete(id);
+      } catch (e) {}
+    },
+
+    async clear() {
+      this.mem.clear();
+      this.queue = [];
+      const db = await this.open();
+      if (!db) return;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    },
+
+    async count() {
+      const db = await this.open();
+      if (!db) return this.mem.size;
+      return new Promise(resolve => {
+        const tx = db.transaction('photos', 'readonly');
+        const r = tx.objectStore('photos').count();
+        r.onsuccess = () => resolve(r.result || 0);
+        r.onerror = () => resolve(this.mem.size);
+      });
+    },
+
+    request(id) {
+      if (!id || !AUTH) return;
+      this.get(id).then(cached => {
+        if (cached) { applyPhotoToDom(id, cached); return; }
+        if (this.inflight.has(id)) return;
+        this.inflight.set(id, true);
+        this.queue.push(id);
+        this.pump();
+      });
+    },
+
+    pump() {
+      while (this.activeWorkers < 3 && this.queue.length > 0) {
+        const id = this.queue.shift();
+        this.activeWorkers++;
+        apiCall('getPhotoDataUrl', { driveId: id }, { silentAuth: true })
+          .then(res => {
+            if (res && res.dataUrl) {
+              this.set(id, res.dataUrl);
+              applyPhotoToDom(id, res.dataUrl);
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            this.inflight.delete(id);
+            this.activeWorkers--;
+            this.pump();
+          });
+      }
+    }
+  };
+
+  function applyPhotoToDom(driveId, dataUrl) {
+    const safe = safeDataUrl(dataUrl);
+    if (!safe) return;
+    document.querySelectorAll(`img[data-drive-id="${cssEsc(driveId)}"]`).forEach(img => {
+      img.src = safe;
+      img.style.opacity = '1';
+    });
+  }
+
+  /* ===== Утилиты ===== */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function cssEsc(s) { return String(s || '').replace(/[^a-zA-Z0-9_-]/g, ''); }
+  function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : ''; }
+  function safeDataUrl(u) { const s = String(u || ''); return /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,/i.test(s) ? s : ''; }
+  function parseNumInput(val) {
+    const s = String(val == null ? '' : val).trim().replace(/\s+/g, '').replace(',', '.');
+    if (s === '') return null;
+    const n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function showToast(msg, isError, ms) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isError ? ' err' : '');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.classList.remove('show'); }, ms || 2400);
+  }
+
+  function readSavedAuth() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTH) || 'null');
+      return (parsed && parsed.apiUrl && parsed.token) ? parsed : null;
+    } catch (e) { return null; }
+  }
+
+  function showAuthScreen(errorText, prefillApi, prefillCode) {
+    document.getElementById('appShell').classList.add('hidden');
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+    document.body.style.overflow = '';
+
+    const errBox = document.getElementById('authErr');
+    errBox.textContent = errorText || '';
+    errBox.classList.toggle('visible', Boolean(errorText));
+
+    const apiInput = document.getElementById('pairApiUrl');
+    const saved = readSavedAuth();
+    const apiVal = prefillApi || (saved && saved.apiUrl) || apiInput.value || '';
+    apiInput.value = apiVal;
+    if (prefillCode) document.getElementById('pairCode').value = prefillCode;
+    document.getElementById('serverDetails').open = !apiVal;
+  }
+
+  function showAppShell() {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    applyViewModeUI();
+  }
+
+  /* ===== API-запросы к Apps Script ===== */
+  async function apiCall(action, payload, opts) {
+    const options = opts || {};
+    const targetUrl = options.apiUrl || (AUTH && AUTH.apiUrl);
+    if (!targetUrl) throw new Error('Не задан адрес сервера.');
+
+    const resp = await fetch(targetUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: action,
+        token: options.skipToken ? '' : (AUTH && AUTH.token) || '',
+        payload: payload || {}
+      })
+    });
+
+    const text = await resp.text();
+    let data;
+    try { data = JSON.parse(text); } catch (e) {
+      throw new Error('Сервер вернул некорректный ответ. Проверьте доступ развертывания («Все»).');
+    }
+
+    if (!data.ok) {
+      if (data.code === 'UNAUTHORIZED' && !options.silentAuth) {
+        const lastApi = AUTH ? AUTH.apiUrl : '';
+        AUTH = null;
+        localStorage.removeItem(STORAGE_KEYS.AUTH);
+        await PhotoCache.clear();
+        showAuthScreen('Доступ для этого устройства отозван. Введите новый код.', lastApi, '');
+      }
+      throw new Error(data.error || 'Ошибка запроса.');
+    }
+    return data;
+  }
+
+  async function handlePairSubmit(e) {
+    e.preventDefault();
+    const apiUrl = document.getElementById('pairApiUrl').value.trim();
+    const code = document.getElementById('pairCode').value.replace(/\D+/g, '');
+    const deviceName = document.getElementById('pairDeviceName').value.trim();
+    const errBox = document.getElementById('authErr');
+    const btn = document.getElementById('pairBtn');
+
+    errBox.classList.remove('visible');
+    if (!/^https:\/\/script\.google\.com\/macros\/s\//i.test(apiUrl)) {
+      errBox.textContent = 'Откройте блок «Адрес сервера подключения» и вставьте ссылку script.google.com/macros/s/.../exec.';
+      errBox.classList.add('visible');
+      document.getElementById('serverDetails').open = true;
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Подключение...';
+    try {
+      const res = await apiCall('pair', { code: code, deviceName: deviceName }, { apiUrl: apiUrl, skipToken: true, silentAuth: true });
+      AUTH = {
+        apiUrl: apiUrl,
+        token: res.token,
+        deviceId: res.deviceId,
+        deviceName: res.deviceName
+      };
+      localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(AUTH));
+      document.getElementById('pairCode').value = '';
+      showAppShell();
+      loadData();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.add('visible');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Подключить устройство';
+    }
+  }
+
+  async function openDeviceModal() {
+    document.getElementById('devNameLabel').textContent = (AUTH && AUTH.deviceName) || '—';
+    document.getElementById('devIdLabel').textContent = (AUTH && AUTH.deviceId) || '—';
+    document.getElementById('devCacheLabel').textContent = (await PhotoCache.count()) + ' шт.';
+    openOverlay('deviceOverlay');
+  }
+
+  async function clearPhotoCacheManual() {
+    await PhotoCache.clear();
+    document.getElementById('devCacheLabel').textContent = '0 шт.';
+    showToast('Кэш фото очищен');
+    renderList();
+  }
+
+  async function logoutDevice() {
+    const lastApi = AUTH ? AUTH.apiUrl : '';
+    AUTH = null;
+    localStorage.removeItem(STORAGE_KEYS.AUTH);
+    await PhotoCache.clear();
+    showAuthScreen('Устройство отключено. Локальные данные удалены.', lastApi, '');
+  }
+
+  /* ===== Переключение вида Список / Плитка ===== */
+  function setViewMode(mode) {
+    viewMode = mode === 'grid' ? 'grid' : 'list';
+    localStorage.setItem(STORAGE_KEYS.VIEW, viewMode);
+    applyViewModeUI();
+  }
+
+  function applyViewModeUI() {
+    const wrap = document.getElementById('cardsList');
+    wrap.classList.toggle('mode-list', viewMode === 'list');
+    wrap.classList.toggle('mode-grid', viewMode === 'grid');
+    document.querySelectorAll('.view-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === viewMode);
+    });
+  }
+
+  /* ===== Загрузка и отображение ===== */
+  function hasOlxListing(item) { return Boolean(item.onOlx || item.olx); }
+  function hasShafaListing(item) { return Boolean(item.onShafa || item.shafa); }
+  function showOlxBadge(item) { return Boolean(item.onOlx || (item.olx && (item.olx.status === 'Активно' || item.olx.status === 'На модерации'))); }
+  function showShafaBadge(item) { return Boolean(item.onShafa || (item.shafa && (item.shafa.status === 'Активно' || item.shafa.status === 'На модерации'))); }
+
+  function fmtMoney(v) {
+    if (v === null || v === undefined || v === '') return '—';
+    return Math.round(Number(v)).toLocaleString('ru-RU') + ' ₴';
+  }
+  function fmtMargin(v) {
+    if (v === null || v === undefined || v === '') return '';
+    const r = Math.round(Number(v));
+    return (r > 0 ? '+' : '') + r.toLocaleString('ru-RU') + ' ₴';
+  }
+  function formatLocation(item) {
+    const parts = [item.room, item.place, item.spot].filter(Boolean);
+    return parts.length ? parts.join(' · ') : 'Место не указано';
+  }
+  function stockStatusClass(st) {
+    if (st === 'В наличии') return 'st-avail';
+    if (st === 'Бронь') return 'st-hold';
+    if (st === 'Отправлено') return 'st-sent';
+    if (st === 'Продано') return 'st-sold';
+    return 'st-gift';
+  }
+  function platStatusClass(st) {
+    if (st === 'Активно') return 'st-avail';
+    if (st === 'На модерации') return 'st-hold';
+    return 'st-sold';
+  }
+  function statusDotColor(st) {
+    if (st === 'В наличии') return 'var(--ok-dot)';
+    if (st === 'Бронь') return 'var(--warn-dot)';
+    if (st === 'Отправлено') return 'var(--info-dot)';
+    if (st === 'Продано') return 'var(--neutral-dot)';
+    return 'var(--gift-dot)';
+  }
+
+  function syncBodyLock() {
+    document.body.style.overflow = document.querySelectorAll('.overlay.open').length > 0 ? 'hidden' : '';
+  }
+  function openOverlay(id) { document.getElementById(id).classList.add('open'); syncBodyLock(); }
+  function closeOverlay(id) {
+    document.getElementById(id).classList.remove('open');
+    syncBodyLock();
+    if (id === 'editOverlay' && returnToDetailAfterEdit && currentArtikul) {
+      returnToDetailAfterEdit = false;
+      openDetail(currentArtikul);
+    }
+  }
+
+  function syncToggleUI(checkboxId, fieldsId, noteId) {
+    const on = document.getElementById(checkboxId).checked;
+    document.getElementById(fieldsId).style.display = on ? 'block' : 'none';
+    if (noteId) document.getElementById(noteId).style.display = on ? 'none' : 'block';
+  }
+
+  function fillSelect(id, arr, currentVal, allowEmpty) {
+    const list = (arr || []).slice();
+    const cur = String(currentVal || '').trim();
+    if (cur && list.indexOf(cur) === -1) list.unshift(cur);
+    const head = allowEmpty ? '<option value="">Не выбрано</option>' : '';
+    document.getElementById(id).innerHTML = head + list.map(v =>
+      `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`
+    ).join('');
+  }
+
+  function onSearchInput() {
+    document.getElementById('searchClear').classList.toggle('visible', document.getElementById('searchInput').value.length > 0);
+    renderList();
+  }
+  function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClear').classList.remove('visible');
+    renderList();
+  }
+
+  async function loadData() {
+    if (!AUTH) return;
+    document.getElementById('cardsList').innerHTML = '<div class="state-box"><div class="spinner"></div>Загрузка данных...</div>';
+    try {
+      const data = await apiCall('getInventoryData');
+      STATE = { items: data.items || [], lists: data.lists || { categories: [], sizes: [], rooms: [], places: [] }, nextArtikul: data.nextArtikul || '001' };
+      updateAllViews();
+      if (currentArtikul && document.getElementById('detailOverlay').classList.contains('open')) {
+        if (STATE.items.some(x => x.artikul === currentArtikul)) openDetail(currentArtikul);
+        else closeOverlay('detailOverlay');
+      }
+    } catch (err) {
+      if (AUTH) {
+        document.getElementById('cardsList').innerHTML =
+          `<div class="state-box"><div class="state-title">Не удалось загрузить данные</div>${esc(err.message)}</div>`;
+      }
+    }
+  }
+
+  function getTabBaseItems(tab) {
+    if (tab === 'olx') return STATE.items.filter(hasOlxListing);
+    if (tab === 'shafa') return STATE.items.filter(hasShafaListing);
+    return STATE.items;
+  }
+
+  function setPlatformTab(tab) {
+    if (activeTab === tab) return;
+    activeTab = tab;
+    activeFilter = (tab === 'all') ? 'Активные' : 'Активно';
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    updateAllViews();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function updateAllViews() {
+    const allItems = STATE.items;
+    const olxItems = allItems.filter(hasOlxListing);
+    const shafaItems = allItems.filter(hasShafaListing);
+
+    document.getElementById('navCountAll').textContent = allItems.length || '';
+    document.getElementById('navCountOlx').textContent = olxItems.length || '';
+    document.getElementById('navCountShafa').textContent = shafaItems.length || '';
+
+    const titleEl = document.getElementById('headerTitle');
+    const countEl = document.getElementById('headerCount');
+    if (activeTab === 'all') { titleEl.textContent = 'Склад'; countEl.textContent = allItems.length + ' поз.'; }
+    else if (activeTab === 'olx') { titleEl.textContent = 'OLX'; countEl.textContent = olxItems.length + ' поз.'; }
+    else { titleEl.textContent = 'Shafa'; countEl.textContent = shafaItems.length + ' поз.'; }
+
+    renderSummary();
+    renderFilters();
+    renderList();
+  }
+
+  function renderSummary() {
+    const strip = document.getElementById('summaryStrip');
+    if (activeTab === 'all') { strip.className = 'summary-strip'; strip.innerHTML = ''; return; }
+    let activeCnt = 0, activeSum = 0, soldProfit = 0;
+    getTabBaseItems(activeTab).forEach(item => {
+      const p = activeTab === 'olx' ? item.olx : item.shafa;
+      if (!p) return;
+      if (p.status === 'Активно') { activeCnt++; if (p.price !== null) activeSum += Number(p.price); }
+      else if (p.status === 'Продано' && p.margin !== null) { soldProfit += Number(p.margin); }
+    });
+    strip.className = 'summary-strip visible ' + activeTab;
+    strip.innerHTML = `
+      <div class="sum-cell"><div class="sum-label">Активно</div><div class="sum-val tabular">${activeCnt} шт.</div></div>
+      <div class="sum-cell"><div class="sum-label">В продаже</div><div class="sum-val tabular">${fmtMoney(activeSum)}</div></div>
+      <div class="sum-cell"><div class="sum-label">Прибыль</div><div class="sum-val tabular">${fmtMoney(soldProfit)}</div></div>
+    `;
+  }
+
+  function getFilterTabs() {
+    return activeTab === 'all'
+      ? ['Активные', 'В наличии', 'Бронь', 'Отправлено', 'Продано', 'Все']
+      : ['Активно', 'На модерации', 'Продано', 'Снято', 'Все'];
+  }
+
+  function countForFilter(f) {
+    const base = getTabBaseItems(activeTab);
+    if (f === 'Все') return base.length;
+    if (activeTab === 'all') {
+      if (f === 'Активные') return base.filter(i => i.status !== 'Продано' && i.status !== 'Себе/Подарок').length;
+      return base.filter(i => i.status === f).length;
+    }
+    return base.filter(i => i[activeTab] && i[activeTab].status === f).length;
+  }
+
+  function renderFilters() {
+    document.getElementById('filtersBar').innerHTML = getFilterTabs().map(t =>
+      `<button type="button" class="chip ${activeFilter === t ? 'active' : ''}" data-filter="${esc(t)}">${esc(t)} <span class="chip-num tabular">${countForFilter(t)}</span></button>`
+    ).join('');
+  }
+
+  function setFilter(f) { activeFilter = f; renderFilters(); renderList(); }
+
+  function buildCornerBadges(item) {
+    const onO = showOlxBadge(item), onS = showShafaBadge(item);
+    if (!onO && !onS) return '';
+    return '<div class="plat-corner">' +
+      (onO ? `<span class="p-badge p-badge-olx" title="OLX">${ICONS.olxLogoMini}</span>` : '') +
+      (onS ? '<span class="p-badge p-badge-shafa" title="Shafa">Shafa</span>' : '') +
+      '</div>';
+  }
+
+  function buildPhotoTag(item, isHero) {
+    if (item.photoUrl) {
+      return `<img ${isHero ? 'id="modalMainImg"' : ''} src="${esc(item.photoUrl)}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(item.name)}" onerror="this.remove()">`;
+    }
+    if (item.photoDriveId) {
+      const mem = PhotoCache.mem.get(item.photoDriveId);
+      if (mem) {
+        return `<img ${isHero ? 'id="modalMainImg"' : ''} data-drive-id="${esc(item.photoDriveId)}" src="${mem}" alt="${esc(item.name)}">`;
+      }
+      return `<img ${isHero ? 'id="modalMainImg"' : ''} data-drive-id="${esc(item.photoDriveId)}" alt="${esc(item.name)}" style="opacity:0">`;
+    }
+    return '';
+  }
+
+  function renderList() {
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const base = getTabBaseItems(activeTab);
+
+    const filtered = base.filter(i => {
+      if (activeTab === 'all') {
+        if (activeFilter === 'Активные' && (i.status === 'Продано' || i.status === 'Себе/Подарок')) return false;
+        if (activeFilter !== 'Все' && activeFilter !== 'Активные' && i.status !== activeFilter) return false;
+      } else {
+        const plat = i[activeTab];
+        if (activeFilter !== 'Все' && (!plat || plat.status !== activeFilter)) return false;
+      }
+      if (!q) return true;
+      return [i.artikul, i.name, i.category, i.size, i.room, i.place, i.spot, i.status].join(' ').toLowerCase().includes(q);
+    });
+
+    const box = document.getElementById('cardsList');
+    if (!filtered.length) {
+      const canReset = base.length > 0 && (activeFilter !== 'Все' || q);
+      box.innerHTML = `<div class="state-box">
+        <div class="state-title">${base.length ? 'Ничего не найдено' : 'В этом разделе пока пусто'}</div>
+        ${canReset ? 'Попробуйте сбросить фильтр или изменить запрос.' : 'Добавьте первую вещь кнопкой сверху.'}
+        ${canReset ? `<br><br><button type="button" class="chip" id="resetFilterBtn">Показать все (${base.length})</button>` : ''}
+      </div>`;
+      const rb = document.getElementById('resetFilterBtn');
+      if (rb) rb.addEventListener('click', () => { clearSearch(); setFilter('Все'); });
+      return;
+    }
+
+    box.innerHTML = filtered.map(i => {
+      const metaParts = [i.category, i.size].filter(Boolean).join(' · ');
+      let badgeHtml = '', footHtml = '';
+
+      if (activeTab === 'all') {
+        badgeHtml = `<span class="status-pill ${stockStatusClass(i.status)}"><span class="st-dot"></span>${esc(i.status)}</span>`;
+        const pills = [];
+        if (i.olx && i.olx.price !== null && showOlxBadge(i)) pills.push(`<span class="price-pill tabular"><span class="price-dot dot-olx"></span>${viewMode === 'list' ? 'OLX ' : ''}${fmtMoney(i.olx.price)}</span>`);
+        if (i.shafa && i.shafa.price !== null && showShafaBadge(i)) pills.push(`<span class="price-pill tabular"><span class="price-dot dot-shafa"></span>${viewMode === 'list' ? 'Shafa ' : ''}${fmtMoney(i.shafa.price)}</span>`);
+        if (!pills.length) pills.push(`<span class="muted-note tabular">Закупка ${fmtMoney(i.buyPrice)}</span>`);
+        footHtml = pills.join('');
+      } else {
+        const p = i[activeTab];
+        const pStatus = (p && p.status) ? p.status : 'Без цены';
+        badgeHtml = p
+          ? `<span class="status-pill ${platStatusClass(pStatus)}"><span class="st-dot"></span>${esc(pStatus)}</span>`
+          : '<span class="status-pill st-sold"><span class="st-dot"></span>Нет</span>';
+        if (p && p.price !== null) {
+          const marginClass = (p.margin !== null && p.margin <= 0) ? 'margin-neg' : 'margin-pos';
+          footHtml = `<span class="price-main tabular">${fmtMoney(p.price)}</span>` +
+            (p.margin !== null ? `<span class="margin-tag tabular ${marginClass}">${fmtMargin(p.margin)}</span>` : '');
+        } else {
+          footHtml = '<span class="muted-note">Укажите цену</span>';
+        }
+      }
+
+      return `
+        <article class="card" data-art="${esc(i.artikul)}">
+          <div class="card-thumb">
+            <span class="thumb-placeholder" aria-hidden="true">${ICONS.hanger}</span>
+            ${buildPhotoTag(i, false)}
+            ${buildCornerBadges(i)}
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-head">
+                <span class="art-code tabular">№ ${esc(i.artikul)}</span>
+                ${badgeHtml}
+              </div>
+              <h2 class="card-title">${esc(i.name)}</h2>
+              ${metaParts ? `<div class="card-meta">${esc(metaParts)}</div>` : ''}
+            </div>
+            <div>
+              <div class="card-loc">${ICONS.pin}<span>${esc(formatLocation(i))}</span></div>
+              <div class="card-foot" style="margin-top:6px;">${footHtml}</div>
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+
+    // Подгружаем недостающие приватные фото из IndexedDB или через защищенный API
+    filtered.forEach(i => {
+      if (!i.photoUrl && i.photoDriveId) PhotoCache.request(i.photoDriveId);
+    });
+  }
+
+  function renderPlatformCard(label, key, p) {
+    const marginStyle = (p.margin !== null && p.margin <= 0) ? 'color:var(--bad-ink)' : 'color:var(--ok-ink)';
+    const badge = key === 'olx'
+      ? `<span class="p-badge p-badge-olx" style="border:none;box-shadow:none">${ICONS.olxLogoMini}</span>`
+      : '<span class="p-badge p-badge-shafa" style="border:none;box-shadow:none">Shafa</span>';
+    const link = safeUrl(p.link);
+
+    return `<div class="plat-detail ${key}">
+      <div class="plat-detail-head"><span>${badge}</span><span class="status-pill ${platStatusClass(p.status)}"><span class="st-dot"></span>${esc(p.status || '—')}</span></div>
+      <div class="plat-metrics tabular">
+        <div class="metric-row"><span class="metric-k">Цена</span><span class="metric-v">${fmtMoney(p.price)}</span></div>
+        <div class="metric-row"><span class="metric-k">Комиссия</span><span class="metric-v">${fmtMoney(p.commission)}</span></div>
+        <div class="metric-row"><span class="metric-k">Расходы</span><span class="metric-v">${p.expenses ? fmtMoney(p.expenses) : '0 ₴'}</span></div>
+        <div class="metric-row"><span class="metric-k">Маржа</span><span class="metric-v" style="${marginStyle}">${fmtMargin(p.margin)}${p.marginPct !== null ? ' (' + p.marginPct + '%)' : ''}</span></div>
+      </div>
+      ${link ? `<a class="plat-link" href="${esc(link)}" target="_blank" rel="noopener">Открыть на ${label} ${ICONS.ext}</a>` : ''}
+    </div>`;
+  }
+
+  function openDetail(artikul) {
+    const item = STATE.items.find(x => x.artikul === artikul);
+    if (!item) return;
+    currentArtikul = artikul;
+
+    document.getElementById('dArt').textContent = 'Артикул № ' + item.artikul +
+      (item.size ? ' · ' + item.size : '') + (item.category ? ' · ' + item.category : '');
+    document.getElementById('dTitle').textContent = item.name;
+
+    const statusBtns = STOCK_STATUSES.map(st =>
+      `<button type="button" class="st-opt ${item.status === st ? 'current' : ''}" data-status="${esc(st)}">
+        <span class="st-dot" style="background:${item.status === st ? '#FFFFFF' : statusDotColor(st)}"></span>${esc(st)}
+      </button>`
+    ).join('');
+
+    let platHtml = '';
+    if (item.olx) platHtml += renderPlatformCard('OLX', 'olx', item.olx);
+    if (item.shafa) platHtml += renderPlatformCard('Shafa', 'shafa', item.shafa);
+    if (!platHtml) platHtml = '<div class="muted-note">Пока не размещено на OLX или Shafa.</div>';
+
+    const d = item.desc || {};
+    const hasDesc = Boolean(d.measurements || d.material || d.condition || d.adText);
+    const descHtml = hasDesc ? `<div class="kv-list">
+      ${d.measurements ? `<div class="kv-row"><span class="kv-k">Замеры</span><span class="kv-v">${esc(d.measurements)}</span></div>` : ''}
+      ${d.material ? `<div class="kv-row"><span class="kv-k">Состав / материал</span><span class="kv-v">${esc(d.material)}</span></div>` : ''}
+      ${d.condition ? `<div class="kv-row"><span class="kv-k">Состояние и нюансы</span><span class="kv-v">${esc(d.condition)}</span></div>` : ''}
+      ${d.adText ? `<div class="kv-row"><span class="kv-k">Текст объявления</span><div class="ad-box" id="adCopyText">${esc(d.adText)}</div>
+        <button type="button" class="btn-block btn-outline" id="copyAdBtn" data-action="copy-ad">${ICONS.copy} Скопировать текст</button></div>` : ''}
+    </div>` : '<div class="muted-note">Описание пока не заполнено.</div>';
+
+    document.getElementById('detailBody').innerHTML = `
+      <div class="hero-photo" id="heroPhotoBox">
+        <span class="thumb-placeholder" style="color:#B4B0A7">${ICONS.hanger}</span>
+        ${buildPhotoTag(item, true)}
+        ${buildCornerBadges(item)}
+        <button type="button" class="hero-photo-btn" data-action="change-photo">${ICONS.camera} ${(item.photoUrl || item.photoDriveId) ? 'Заменить' : 'Добавить фото'}</button>
+      </div>
+      <div class="edit-bar"><button type="button" class="btn-block btn-outline" data-action="edit-item">${ICONS.edit} Редактировать / удалить</button></div>
+      <section class="panel"><div class="panel-title" style="margin-bottom:10px;">Статус на складе</div><div class="status-grid">${statusBtns}</div></section>
+      <section class="panel"><div class="panel-head-row"><div class="panel-title">Место хранения</div><button type="button" class="panel-action-link" data-action="edit-loc">Изменить</button></div>
+        <div class="loc-read">${ICONS.pin}<span>${esc(formatLocation(item))}</span></div></section>
+      <section class="panel"><div class="panel-head-row"><div class="panel-title">Площадки · Закупка ${fmtMoney(item.buyPrice)}</div><button type="button" class="panel-action-link" data-action="edit-item">Править цены</button></div>
+        ${platHtml}</section>
+      <section class="panel"><div class="panel-head-row"><div class="panel-title">Описание и замеры</div><button type="button" class="panel-action-link" data-action="edit-desc">Изменить</button></div>
+        ${descHtml}</section>`;
+
+    if (!item.photoUrl && item.photoDriveId) PhotoCache.request(item.photoDriveId);
+    openOverlay('detailOverlay');
+  }
+
+  function openEditModal(artikul, scrollToId) {
+    const item = STATE.items.find(x => x.artikul === artikul);
+    if (!item) return;
+    currentArtikul = artikul;
+
+    document.getElementById('eArtLabel').textContent = 'Артикул № ' + item.artikul + ' (не меняется)';
+    document.getElementById('eName').value = item.name || '';
+    document.getElementById('eBuy').value = item.buyPrice ? String(item.buyPrice) : '';
+    document.getElementById('eSpot').value = item.spot || '';
+    fillSelect('eCat', STATE.lists.categories, item.category, true);
+    fillSelect('eSize', STATE.lists.sizes, item.size, true);
+    fillSelect('eRoom', STATE.lists.rooms, item.room, true);
+    fillSelect('ePlace', STATE.lists.places, item.place, true);
+    fillSelect('eStatus', STOCK_STATUSES, item.status || 'В наличии', false);
+
+    document.getElementById('eOlxOn').checked = showOlxBadge(item);
+    document.getElementById('eOlxPrice').value = (item.olx && item.olx.price !== null) ? String(item.olx.price) : '';
+    document.getElementById('eOlxExp').value = (item.olx && item.olx.expenses !== null) ? String(item.olx.expenses) : '';
+    document.getElementById('eOlxLink').value = (item.olx && item.olx.link) ? item.olx.link : '';
+    fillSelect('eOlxStatus', PLATFORM_STATUSES, (item.olx && item.olx.status) ? item.olx.status : 'Активно', false);
+    syncToggleUI('eOlxOn', 'eOlxFields', 'eOlxOffNote');
+
+    document.getElementById('eShafaOn').checked = showShafaBadge(item);
+    document.getElementById('eShafaPrice').value = (item.shafa && item.shafa.price !== null) ? String(item.shafa.price) : '';
+    document.getElementById('eShafaExp').value = (item.shafa && item.shafa.expenses !== null) ? String(item.shafa.expenses) : '';
+    document.getElementById('eShafaLink').value = (item.shafa && item.shafa.link) ? item.shafa.link : '';
+    fillSelect('eShafaStatus', PLATFORM_STATUSES, (item.shafa && item.shafa.status) ? item.shafa.status : 'Активно', false);
+    syncToggleUI('eShafaOn', 'eShafaFields', 'eShafaOffNote');
+
+    const d = item.desc || {};
+    document.getElementById('eMeas').value = d.measurements || '';
+    document.getElementById('eMat').value = d.material || '';
+    document.getElementById('eCond').value = d.condition || '';
+    document.getElementById('eAd').value = d.adText || '';
+
+    returnToDetailAfterEdit = true;
+    document.getElementById('detailOverlay').classList.remove('open');
+    openOverlay('editOverlay');
+
+    const sheet = document.getElementById('editSheet');
+    if (scrollToId) {
+      setTimeout(() => { const el = document.getElementById(scrollToId); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    } else if (sheet) {
+      sheet.scrollTop = 0;
+    }
+  }
+
+  async function submitEditItem(e) {
+    e.preventDefault();
+    if (!currentArtikul) return;
+    const btn = document.getElementById('saveEditBtn');
+    btn.disabled = true; btn.textContent = 'Сохранение...';
+    try {
+      const payload = {
+        artikul: currentArtikul,
+        name: document.getElementById('eName').value.trim(),
+        category: document.getElementById('eCat').value,
+        size: document.getElementById('eSize').value,
+        room: document.getElementById('eRoom').value,
+        place: document.getElementById('ePlace').value,
+        spot: document.getElementById('eSpot').value.trim(),
+        buyPrice: parseNumInput(document.getElementById('eBuy').value),
+        status: document.getElementById('eStatus').value,
+        olx: {
+          enabled: document.getElementById('eOlxOn').checked,
+          price: parseNumInput(document.getElementById('eOlxPrice').value),
+          expenses: parseNumInput(document.getElementById('eOlxExp').value),
+          status: document.getElementById('eOlxStatus').value,
+          link: document.getElementById('eOlxLink').value.trim()
+        },
+        shafa: {
+          enabled: document.getElementById('eShafaOn').checked,
+          price: parseNumInput(document.getElementById('eShafaPrice').value),
+          expenses: parseNumInput(document.getElementById('eShafaExp').value),
+          status: document.getElementById('eShafaStatus').value,
+          link: document.getElementById('eShafaLink').value.trim()
+        },
+        measurements: document.getElementById('eMeas').value.trim(),
+        material: document.getElementById('eMat').value.trim(),
+        condition: document.getElementById('eCond').value.trim(),
+        adText: document.getElementById('eAd').value.trim()
+      };
+      const res = await apiCall('updateFullItem', payload);
+      if (res.item) {
+        const idx = STATE.items.findIndex(x => x.artikul === res.item.artikul);
+        if (idx !== -1) STATE.items[idx] = res.item;
+      }
+      updateAllViews();
+      returnToDetailAfterEdit = false;
+      document.getElementById('editOverlay').classList.remove('open');
+      openDetail(currentArtikul);
+      showToast('Изменения сохранены');
+    } catch (err) {
+      showToast(err.message, true, 4000);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Сохранить изменения';
+    }
+  }
+
+  function openDeleteConfirm() {
+    const item = STATE.items.find(x => x.artikul === currentArtikul);
+    if (!item) return;
+    document.getElementById('delItemDesc').textContent = `№ ${item.artikul} — ${item.name}`;
+    document.getElementById('delConfirmChk').checked = false;
+    document.getElementById('confirmDeleteBtn').disabled = true;
+    openOverlay('deleteOverlay');
+  }
+
+  async function confirmDeleteItem() {
+    if (!currentArtikul) return;
+    const art = currentArtikul;
+    const btn = document.getElementById('confirmDeleteBtn');
+    btn.disabled = true; btn.textContent = 'Удаление...';
+    try {
+      const res = await apiCall('deleteItem', { artikul: art });
+      if (res.trashedPhotoId) await PhotoCache.remove(res.trashedPhotoId);
+      STATE.items = STATE.items.filter(x => x.artikul !== art);
+      currentArtikul = null;
+      returnToDetailAfterEdit = false;
+      document.getElementById('deleteOverlay').classList.remove('open');
+      document.getElementById('editOverlay').classList.remove('open');
+      document.getElementById('detailOverlay').classList.remove('open');
+      syncBodyLock();
+      updateAllViews();
+      showToast('Вещь № ' + art + ' удалена');
+    } catch (err) {
+      showToast(err.message, true, 4000);
+    } finally {
+      btn.textContent = 'Удалить навсегда';
+      btn.disabled = !document.getElementById('delConfirmChk').checked;
+    }
+  }
+
+  async function changeStatus(artikul, newStatus) {
+    showToast('Обновление статуса...');
+    try {
+      await apiCall('updateItemStatus', { artikul: artikul, status: newStatus });
+      const it = STATE.items.find(x => x.artikul === artikul);
+      if (it) it.status = newStatus;
+      updateAllViews();
+      openDetail(artikul);
+      showToast('Статус изменен: ' + newStatus);
+    } catch (e) {
+      showToast(e.message, true, 3600);
+    }
+  }
+
+  function copyAdText() {
+    const el = document.getElementById('adCopyText');
+    const btn = document.getElementById('copyAdBtn');
+    if (!el) return;
+    const done = () => {
+      showToast('Текст скопирован');
+      if (btn) { btn.innerHTML = ICONS.check + ' Скопировано'; setTimeout(() => { btn.innerHTML = ICONS.copy + ' Скопировать текст'; }, 1800); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.textContent).then(done, () => { fallbackCopy(el.textContent); done(); });
+    } else { fallbackCopy(el.textContent); done(); }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+
+  function openAddModal() {
+    document.getElementById('addForm').reset();
+    document.getElementById('fArt').value = STATE.nextArtikul || '';
+    document.getElementById('addPhotoPreview').style.display = 'none';
+    newPhotoBase64 = '';
+    fillSelect('fCat', STATE.lists.categories, '', true);
+    fillSelect('fSize', STATE.lists.sizes, '', true);
+    fillSelect('fRoom', STATE.lists.rooms, '', true);
+    fillSelect('fPlace', STATE.lists.places, '', true);
+    document.getElementById('fOlxOn').checked = false;
+    document.getElementById('fShafaOn').checked = false;
+    syncToggleUI('fOlxOn', 'fOlxFields');
+    syncToggleUI('fShafaOn', 'fShafaFields');
+    openOverlay('addOverlay');
+  }
+
+  function compressImage(file, maxSide, quality, cb) {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleAddPhoto(input) {
+    if (!input.files || !input.files[0]) return;
+    showToast('Подготовка фото...');
+    compressImage(input.files[0], 900, 0.72, dataUrl => {
+      newPhotoBase64 = dataUrl;
+      const p = document.getElementById('addPhotoPreview');
+      p.src = dataUrl; p.style.display = 'block';
+    });
+  }
+
+  function handleChangePhoto(input) {
+    if (!input.files || !input.files[0] || !currentArtikul) return;
+    const art = currentArtikul;
+    showToast('Загрузка фото...');
+    compressImage(input.files[0], 900, 0.72, async dataUrl => {
+      try {
+        const res = await apiCall('updateItemPhoto', { artikul: art, base64Data: dataUrl });
+        const it = STATE.items.find(x => x.artikul === art);
+        if (it) {
+          if (it.photoDriveId && it.photoDriveId !== res.photoDriveId) await PhotoCache.remove(it.photoDriveId);
+          it.photoUrl = res.photoUrl || '';
+          it.photoDriveId = res.photoDriveId || '';
+          if (it.photoDriveId) await PhotoCache.set(it.photoDriveId, dataUrl);
+        }
+        renderList();
+        openDetail(art);
+        showToast('Фото сохранено');
+      } catch (e) {
+        showToast(e.message, true, 4000);
+      }
+    });
+    input.value = '';
+  }
+
+  async function submitNewItem(e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveNewBtn');
+    btn.disabled = true; btn.textContent = 'Сохранение...';
+    const localPhoto = newPhotoBase64;
+    try {
+      const payload = {
+        artikul: document.getElementById('fArt').value.trim(),
+        name: document.getElementById('fName').value.trim(),
+        category: document.getElementById('fCat').value,
+        size: document.getElementById('fSize').value,
+        room: document.getElementById('fRoom').value,
+        place: document.getElementById('fPlace').value,
+        spot: document.getElementById('fSpot').value.trim(),
+        buyPrice: parseNumInput(document.getElementById('fBuy').value),
+        olx: {
+          enabled: document.getElementById('fOlxOn').checked,
+          price: parseNumInput(document.getElementById('fOlxPrice').value),
+          expenses: parseNumInput(document.getElementById('fOlxExp').value),
+          status: 'Активно',
+          link: document.getElementById('fOlxLink').value.trim()
+        },
+        shafa: {
+          enabled: document.getElementById('fShafaOn').checked,
+          price: parseNumInput(document.getElementById('fShafaPrice').value),
+          expenses: parseNumInput(document.getElementById('fShafaExp').value),
+          status: 'Активно',
+          link: document.getElementById('fShafaLink').value.trim()
+        },
+        measurements: document.getElementById('fMeas').value.trim(),
+        material: document.getElementById('fMat').value.trim(),
+        condition: document.getElementById('fCond').value.trim(),
+        adText: document.getElementById('fAd').value.trim(),
+        photoBase64: localPhoto
+      };
+      const res = await apiCall('addNewItem', payload);
+      if (res.item && res.item.photoDriveId && localPhoto) {
+        await PhotoCache.set(res.item.photoDriveId, localPhoto);
+      }
+      closeOverlay('addOverlay');
+      showToast('Вещь добавлена на склад');
+      await loadData();
+    } catch (err) {
+      showToast(err.message, true, 4000);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Сохранить в таблицу';
+    }
+  }
+
+  /* ===== Инициализация и события ===== */
+  document.getElementById('bottomNav').addEventListener('click', e => {
+    const btn = e.target.closest('.nav-btn');
+    if (btn) setPlatformTab(btn.dataset.tab);
+  });
+  document.getElementById('filtersBar').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (chip && chip.dataset.filter) setFilter(chip.dataset.filter);
+  });
+  document.querySelectorAll('.view-btn').forEach(b => {
+    b.addEventListener('click', () => setViewMode(b.dataset.view));
+  });
+  document.getElementById('cardsList').addEventListener('click', e => {
+    const card = e.target.closest('.card');
+    if (card && card.dataset.art) openDetail(card.dataset.art);
+  });
+  document.getElementById('detailBody').addEventListener('click', e => {
+    const stBtn = e.target.closest('[data-status]');
+    if (stBtn && currentArtikul) { changeStatus(currentArtikul, stBtn.dataset.status); return; }
+    const actBtn = e.target.closest('[data-action]');
+    if (!actBtn) return;
+    const act = actBtn.dataset.action;
+    if (act === 'edit-item' && currentArtikul) openEditModal(currentArtikul);
+    if (act === 'edit-loc' && currentArtikul) openEditModal(currentArtikul, 'editLocSection');
+    if (act === 'edit-desc' && currentArtikul) openEditModal(currentArtikul, 'eMeas');
+    if (act === 'copy-ad') copyAdText();
+    if (act === 'change-photo') document.getElementById('changePhotoInput').click();
+  });
+  document.querySelectorAll('.overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov) closeOverlay(ov.id); });
+  });
+  document.querySelectorAll('.btn-close[data-close], .dialog [data-close], .sheet-sticky-foot [data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeOverlay(btn.dataset.close));
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // Старт: проверяем одноразовую ссылку быстрой привязки (#api=...&code=...)
+  (function boot() {
+    let hashApi = '', hashCode = '';
+    if (window.location.hash && window.location.hash.length > 1) {
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      hashApi = params.get('api') || '';
+      hashCode = params.get('code') || '';
+      if (hashApi || hashCode) {
+        // Немедленно убираем код и адрес сервера из адресной строки и истории
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
+
+    if (hashCode || hashApi) {
+      showAuthScreen('', hashApi, hashCode);
+      return;
+    }
+
+    AUTH = readSavedAuth();
+    if (!AUTH) {
+      showAuthScreen('', '', '');
+      return;
+    }
+
+    showAppShell();
+    loadData();
+  })();
+</script>
+</body>
+</html>
